@@ -1,4 +1,4 @@
-﻿namespace MGH.Core.Domain.Abstractions;
+﻿namespace MGH.Core.Domain.Abstractions.Entities;
 
 public interface IAggregateRoot : IEntity
 {

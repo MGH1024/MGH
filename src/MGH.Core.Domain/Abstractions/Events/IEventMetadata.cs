@@ -2,6 +2,6 @@
 
 public interface IEventMetadata
 {
-     Guid Id { get;  }
-     DateTime OccurredOn { get;}
+    Guid Id { get; }
+    DateTime OccurredOn { get; }
 }

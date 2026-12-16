@@ -15,7 +15,7 @@ namespace MGH.Core.Infrastructure.EventBus.RabbitMq.Helpers
                 {
                     Id = domainEvent.Id,
                     OccurredOn = domainEvent.OccurredOn,
-                    EventData = JsonSerializer.SerializeToElement(domainEvent),
+                    EventData = JsonSerializer.SerializeToElement(domainEvent, domainEvent.GetType()),
                 };
             }
             else
@@ -50,14 +50,27 @@ namespace MGH.Core.Infrastructure.EventBus.RabbitMq.Helpers
                 // The JSON structure is not an envelope – we'll fall back to direct deserialization
             }
 
-            // If the envelope was parsed and contains event data, deserialize the inner event
-            if (envelope != null && envelope.EventData.ValueKind != JsonValueKind.Undefined)
+            var eventJson = envelope != null && envelope.EventData.ValueKind != JsonValueKind.Undefined
+                ? envelope.EventData.GetRawText()
+                : json;
+
+            var message = JsonSerializer.Deserialize<T>(eventJson, options)!;
+            if (message is IEventMetadataHydration hydration)
             {
-                return JsonSerializer.Deserialize<T>(envelope.EventData.GetRawText(), options)!;
+                var metadata = JsonSerializer.Deserialize<EventMetadataSnapshot>(eventJson, options);
+                if (metadata is null || metadata.Id == Guid.Empty)
+                    throw new JsonException("Event ID is missing.");
+                hydration.RestoreMetadata(metadata.Id, metadata.OccurredOn, metadata.EventOrder);
             }
 
-            // Fallback: the message is the event itself, not wrapped in an envelope
-            return JsonSerializer.Deserialize<T>(json, options)!;
+            return message;
+        }
+
+        private sealed class EventMetadataSnapshot
+        {
+            public Guid Id { get; set; }
+            public DateTime OccurredOn { get; set; }
+            public long EventOrder { get; set; }
         }
     }
 }

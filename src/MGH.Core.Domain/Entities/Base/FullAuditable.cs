@@ -1,12 +1,10 @@
-﻿using MGH.Core.Domain.Abstractions;
-using MGH.Core.Domain.Abstractions.Auditing;
+﻿using MGH.Core.Domain.Abstractions.Auditing;
+using MGH.Core.Domain.Entities;
 
 namespace MGH.Core.Domain.Entities.Base;
 
-public abstract class FullAuditable<T> : IFullAuditable, IEntity<T>
+public abstract class FullAuditable<T> : Entity<T>, IFullAuditable
 {
-    public T Id { get; protected set; } = default!;
-
     public string? CreatedBy { get; set; }
     public DateTime Created { get; set; }
     public string? CreatedFromIp { get; set; }
@@ -17,14 +15,7 @@ public abstract class FullAuditable<T> : IFullAuditable, IEntity<T>
     public string? ModifiedBy { get; set; }
     public string? ModifiedFromIp { get; set; }
 
-    protected FullAuditable(T id)
-    {
-        Id = id ?? throw new ArgumentNullException(nameof(id));
-    }
+    protected FullAuditable(T id) : base(id) { }
 
-    // For ORM materialization.
-    protected FullAuditable()
-    {
-    }
-
+    protected FullAuditable() { }
 }

@@ -1,5 +1,5 @@
 using System.Runtime.CompilerServices;
-using MGH.Core.Domain.Abstractions;
+using MGH.Core.Domain.Abstractions.Entities;
 using MGH.Core.Infrastructure.Caching.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;

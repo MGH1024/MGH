@@ -1,10 +1,9 @@
-﻿
-using MGH.Core.Domain.Abstractions;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using MGH.Core.Infrastructure.Persistence.Base;
 using MGH.Core.Infrastructure.Persistence.Paging;
 using MGH.Core.Infrastructure.Persistence.EF.Extensions;
 using MGH.Core.Infrastructure.Persistence.Specifications;
+using MGH.Core.Domain.Abstractions.Entities;
 
 namespace MGH.Core.Infrastructure.Persistence.EF.Base.Repositories;
 

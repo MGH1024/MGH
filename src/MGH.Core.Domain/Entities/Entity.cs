@@ -1,4 +1,4 @@
-﻿using MGH.Core.Domain.Abstractions;
+﻿using MGH.Core.Domain.Abstractions.Entities;
 
 namespace MGH.Core.Domain.Entities;
 

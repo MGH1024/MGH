@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using MGH.Core.Domain.Abstractions;
+using MGH.Core.Domain.Abstractions.Entities;
 using MGH.Core.Domain.Abstractions.Events;
 using MGH.Core.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;

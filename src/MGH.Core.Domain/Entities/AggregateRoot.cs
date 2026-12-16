@@ -1,9 +1,9 @@
 ﻿using MGH.Core.Domain.Events;
-using MGH.Core.Domain.Abstractions;
 using MGH.Core.Domain.Entities.Base;
 using MGH.Core.Domain.Abstractions.Events;
 using System.Runtime.CompilerServices;
 using System.ComponentModel.DataAnnotations;
+using MGH.Core.Domain.Abstractions.Entities;
 
 namespace MGH.Core.Domain.Entities;
 
@@ -33,6 +33,8 @@ public abstract class AggregateRoot<T> :
         if (_domainEvents.Any(existing => ReferenceEquals(existing, domainEvent)))
             throw new InvalidOperationException(
                 "The same domain event instance cannot be added more than once.");
+        if (domainEvent.EventOrder != 0)
+            throw new InvalidOperationException("The domain event is already assigned to an aggregate.");
 
         domainEvent.EventOrder = checked(++_nextEventOrder);
         _domainEvents.Add(domainEvent);
@@ -63,6 +65,8 @@ public abstract class AggregateRoot<T> :
         if (_integrationEvents.Any(existing => ReferenceEquals(existing, integrationEvent)))
             throw new InvalidOperationException(
                 "The same integration event instance cannot be added more than once.");
+        if (integrationEvent.EventOrder != 0)
+            throw new InvalidOperationException("The integration event is already assigned to an aggregate.");
 
         integrationEvent.EventOrder = checked(++_nextEventOrder);
         _integrationEvents.Add(integrationEvent);
