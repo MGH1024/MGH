@@ -98,7 +98,11 @@ public static class QueryableDynamicFilterExtensions
         if (isValueObject)
             throw new InvalidOperationException($"Property '{filter.Field}' is a value object and cannot be queried directly.");
         
-        if (!string.IsNullOrEmpty(filter.Value))
+        if (filter.Operator == "isnull" || filter.Operator == "isnotnull")
+        {
+            where.Append($"{fieldExpression} {comparison}");
+        }
+        else
         {
             if (filter.Operator == "doesnotcontain")
                 where.Append($"(!{fieldExpression}.Contains(@{index}))");
@@ -110,10 +114,6 @@ public static class QueryableDynamicFilterExtensions
                 where.Append($"({fieldExpression}.Contains(@{index}))");
             else
                 where.Append($"{fieldExpression} {comparison} @{index}");
-        }
-        else if (filter.Operator == "isnull" || filter.Operator == "isnotnull")
-        {
-            where.Append($"{fieldExpression} {comparison}");
         }
         
         if (filter.Logic != null && filter.Filters != null && filter.Filters.Any())

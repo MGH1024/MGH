@@ -8,6 +8,13 @@ namespace MGH.Core.Infrastructure.Persistence.EF.Interceptors;
 public class AuditFieldsInterceptor(IDateTime dateTime, IHttpContextAccessor httpContextAccessor)
     : SaveChangesInterceptor
 {
+    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData,
+        InterceptionResult<int> result)
+    {
+        eventData.SetAuditEntries(new AuditInterceptorDto(GetCurrentUsername(), GetCurrentIpAddress(), dateTime.UtcNow));
+        return base.SavingChanges(eventData, result);
+    }
+
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
         InterceptionResult<int> result, CancellationToken cancellationToken = default)
     {
