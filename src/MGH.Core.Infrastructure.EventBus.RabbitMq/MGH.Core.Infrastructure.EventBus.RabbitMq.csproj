@@ -4,14 +4,14 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
-		<PackageVersion>5.0.65</PackageVersion>
+		<PackageVersion>5.0.66</PackageVersion>
 		<Copyright>MGH</Copyright>
 		<PackageProjectUrl>https://github.com/MGH1024/MGH/tree/master/Core/MGH.Core.Infrastructure.EventBus.RabbitMq</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/MGH1024/MGH</RepositoryUrl>
 		<PackageTags>microservice, netcore</PackageTags>
-		<AssemblyVersion>5.0.65</AssemblyVersion>
-		<FileVersion>5.0.65</FileVersion>
-		<ProductVersion>5.0.65</ProductVersion>
+		<AssemblyVersion>5.0.66</AssemblyVersion>
+		<FileVersion>5.0.66</FileVersion>
+		<ProductVersion>5.0.66</ProductVersion>
 		<Title>MGH.Core.Infrastructure.EventBus.RabbitMq</Title>
 		<Authors>MGH</Authors>
 		<Description>it's a package for manage Core Infrastructures Event Bus Rabbit Mq</Description>
@@ -23,6 +23,7 @@
         <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.0" />
         <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0" />
         <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.0" />
     </ItemGroup>
 
     <ItemGroup>

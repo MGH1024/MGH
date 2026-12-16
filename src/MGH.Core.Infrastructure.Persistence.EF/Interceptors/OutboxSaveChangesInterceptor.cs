@@ -1,18 +1,20 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using MGH.Core.Domain.Entities;
+using MGH.Core.Domain.Abstractions;
+using MGH.Core.Domain.Abstractions.Events;
 using MGH.Core.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace MGH.Core.Infrastructure.Persistence.EF.Interceptors;
 
-public class OutboxEntityInterceptor : SaveChangesInterceptor
+public class OutboxSaveChangesInterceptor : SaveChangesInterceptor
 {
     private readonly ConditionalWeakTable<DbContext, PendingOutbox> _pending = new();
 
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
+        AdvanceVersions(eventData.Context);
         AddOutboxMessages(eventData.Context);
         return base.SavingChanges(eventData, result);
     }
@@ -20,6 +22,7 @@ public class OutboxEntityInterceptor : SaveChangesInterceptor
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
     {
+        AdvanceVersions(eventData.Context);
         AddOutboxMessages(eventData.Context);
         return base.SavingChangesAsync(eventData, result, cancellationToken);
     }
@@ -54,14 +57,14 @@ public class OutboxEntityInterceptor : SaveChangesInterceptor
         if (context is null || _pending.TryGetValue(context, out _))
             return;
 
-        var aggregates = context.ChangeTracker.Entries<AggregateRoot<Guid>>()
+        var aggregates = context.ChangeTracker.Entries<IHasPendingEvents>()
             .Select(entry => entry.Entity)
-            .Where(aggregate => aggregate.DomainEvents.Count > 0)
+            .Where(aggregate => aggregate.GetPendingEvents().Count > 0)
             .ToList();
         if (aggregates.Count == 0)
             return;
 
-        var messages = aggregates.SelectMany(aggregate => aggregate.DomainEvents.Select(domainEvent => new OutboxMessage
+        var messages = aggregates.SelectMany(aggregate => aggregate.GetPendingEvents().Select(domainEvent => new OutboxMessage
         {
             Id = Guid.NewGuid(),
             Type = domainEvent.GetType().FullName!,
@@ -79,7 +82,7 @@ public class OutboxEntityInterceptor : SaveChangesInterceptor
             return;
 
         foreach (var aggregate in pending.Aggregates)
-            aggregate.ClearDomainEvents();
+            aggregate.ClearPendingEvents();
         _pending.Remove(context);
     }
 
@@ -93,5 +96,25 @@ public class OutboxEntityInterceptor : SaveChangesInterceptor
         _pending.Remove(context);
     }
 
-    private sealed record PendingOutbox(List<AggregateRoot<Guid>> Aggregates, List<OutboxMessage> Messages);
+    private static void AdvanceVersions(DbContext? context)
+    {
+        if (context is null)
+            return;
+
+        foreach (var entry in context.ChangeTracker.Entries<IAggregateRoot>())
+        {
+            var version = entry.Property(nameof(IAggregateRoot.Version));
+            if (entry.State == EntityState.Added)
+                version.CurrentValue = 1;
+            else if (entry.State == EntityState.Modified ||
+                     entry.State == EntityState.Unchanged &&
+                     entry.Entity is IHasPendingEvents { } pending && pending.GetPendingEvents().Count > 0)
+            {
+                version.CurrentValue = checked((int)version.OriginalValue! + 1);
+                version.IsModified = true;
+            }
+        }
+    }
+
+    private sealed record PendingOutbox(List<IHasPendingEvents> Aggregates, List<OutboxMessage> Messages);
 }

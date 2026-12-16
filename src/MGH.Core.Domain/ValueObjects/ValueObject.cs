@@ -27,6 +27,7 @@ public abstract class ValueObject : IEquatable<ValueObject>
     public override int GetHashCode()
     {
         var hash = new HashCode();
+        hash.Add(GetType());
         foreach (var component in GetEqualityComponents())
             hash.Add(component);
         return hash.ToHashCode();

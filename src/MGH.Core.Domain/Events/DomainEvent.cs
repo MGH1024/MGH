@@ -10,16 +10,14 @@ public class DomainEvent<TAggregateId> : IDomainEvent
         OccurredOn = DateTime.UtcNow;
     }
 
-    protected DomainEvent(TAggregateId aggregateId)
+    protected DomainEvent(TAggregateId aggregateId) : this()
     {
-        Id = Guid.NewGuid();
-        OccurredOn = DateTime.UtcNow;
-        AggregateId = aggregateId;
+        AggregateId = aggregateId ?? throw new ArgumentNullException(nameof(aggregateId));
     }
 
 
     public Guid Id { get; }
-    public long EventOrder { get; }
+    public long EventOrder { get; internal set; }
     public DateTime OccurredOn { get; }
-    public TAggregateId AggregateId { get; protected set; }
+    public TAggregateId AggregateId { get; protected set; } = default!;
 }

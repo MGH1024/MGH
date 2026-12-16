@@ -18,7 +18,7 @@ namespace MGH.Core.Infrastructure.EventBus.RabbitMq
     /// Supports publishing events directly or via an outbox,
     /// and consuming events with automatic acknowledgement and error handling.
     /// </summary>
-    public class RabbitMqEventBus : IEventBus
+    public class RabbitMqEventBus : IEventBus, IOutboxMessagePublisher
     {
         private readonly RabbitMqOptions _options;
         private readonly ILogger<RabbitMqEventBus> _logger;
@@ -204,6 +204,38 @@ namespace MGH.Core.Infrastructure.EventBus.RabbitMq
         }
 
         #region Private Helpers
+
+        public async Task PublishAsync(OutboxMessage message, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(message);
+            if (string.IsNullOrWhiteSpace(message.Type) || string.IsNullOrWhiteSpace(message.Payload))
+                throw new ArgumentException("The outbox message must have a type and payload.", nameof(message));
+
+            var eventTypeName = message.Type.Split('.').Last().Split('+').Last();
+            if (!_options.EventBus.RoutingKeys.TryGetValue(eventTypeName, out var routingKey))
+                throw new InvalidOperationException($"Routing key for event '{eventTypeName}' not found in configuration.");
+
+            await _rabbitConnection.ConnectServiceAsync();
+            await using var channel = await _rabbitConnection.GetPublishChannelAsync();
+            var properties = new BasicProperties
+            {
+                Type = eventTypeName,
+                ContentType = "application/json",
+                MessageId = message.Id.ToString(),
+                Persistent = true,
+                Timestamp = new AmqpTimestamp(
+                    new DateTimeOffset(DateTime.SpecifyKind(message.OccurredOn, DateTimeKind.Utc))
+                        .ToUnixTimeSeconds())
+            };
+
+            await channel.BasicPublishAsync(
+                exchange: _options.EventBus.ExchangeName,
+                mandatory: true,
+                routingKey: routingKey,
+                basicProperties: properties,
+                body: Encoding.UTF8.GetBytes(message.Payload),
+                cancellationToken: cancellationToken);
+        }
 
         private async Task PublishDirectAsync<T>(T model) where T : IEventMetadata
         {

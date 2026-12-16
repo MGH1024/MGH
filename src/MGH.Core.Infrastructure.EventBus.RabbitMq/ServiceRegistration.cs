@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MGH.Core.Infrastructure.EventBus.RabbitMq.Connections;
+using Microsoft.EntityFrameworkCore;
 
 namespace MGH.Core.Infrastructure.EventBus.RabbitMq
 {
@@ -25,13 +26,33 @@ namespace MGH.Core.Infrastructure.EventBus.RabbitMq
         public static void AddRabbitMqEventBus(this IServiceCollection services, IConfiguration configuration)
         {
             services.Configure<RabbitMqOptions>(configuration.GetSection("RabbitMq"));
-            services.AddScoped<IEventBus, RabbitMqEventBus>();
+            services.AddScoped<RabbitMqEventBus>();
+            services.AddScoped<IEventBus>(provider => provider.GetRequiredService<RabbitMqEventBus>());
+            services.AddScoped<IOutboxMessagePublisher>(provider => provider.GetRequiredService<RabbitMqEventBus>());
             services.AddSingleton<IRabbitConnection, RabbitConnection>();
             services.AddSingleton<IRabbitMqDeclarer, RabbitMqDeclarer>();
             services.AddEventHandlers(AppDomain.CurrentDomain.GetAssemblies());
             services.AddHostedService<EventBusConsumerStarterHostedService>();
             services.AddSingleton<IRabbitMqRetryPolicyProvider, RabbitMqRetryPolicyProvider>();
 
+        }
+
+        /// <summary>
+        /// Starts delivery of pending outbox messages from a context that maps OutboxMessage.
+        /// Register OutboxEntityInterceptor on that context to capture aggregate events.
+        /// </summary>
+        public static void AddRabbitMqOutboxDispatcher<TContext>(this IServiceCollection services)
+            where TContext : DbContext
+        {
+            services.AddHostedService<OutboxDispatcher<TContext>>();
+        }
+
+        /// <summary>Registers the RabbitMQ event bus and its outbox dispatcher.</summary>
+        public static void AddRabbitMqEventBus<TContext>(this IServiceCollection services, IConfiguration configuration)
+            where TContext : DbContext
+        {
+            services.AddRabbitMqEventBus(configuration);
+            services.AddRabbitMqOutboxDispatcher<TContext>();
         }
 
         private static void AddEventHandlers(this IServiceCollection services, params Assembly[] assembliesToScan)

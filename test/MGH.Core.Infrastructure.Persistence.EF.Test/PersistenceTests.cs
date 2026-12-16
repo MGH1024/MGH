@@ -91,7 +91,7 @@ public class PersistenceTests
         var http = new HttpContextAccessor { HttpContext = new DefaultHttpContext() };
         var options = new DbContextOptionsBuilder<SampleContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .AddInterceptors(new AuditFieldsInterceptor(clock, http), new OutboxEntityInterceptor(),
+            .AddInterceptors(new AuditFieldsInterceptor(clock, http), new OutboxSaveChangesInterceptor(),
                 new AuditEntityInterceptor(clock, http), new RemoveCacheInterceptor(cache))
             .Options;
         return new SampleContext(options);

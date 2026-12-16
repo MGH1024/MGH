@@ -173,7 +173,8 @@ namespace MGH.Core.Infrastructure.EventBus.RabbitMq.Connections
         /// Returns a channel for publishing messages to RabbitMQ.
         /// </summary>
         /// <returns>A new <see cref="IChannel"/> for publishing.</returns>
-        public async Task<IChannel> GetPublishChannelAsync() => await CreateChannelAsync();
+        public async Task<IChannel> GetPublishChannelAsync() => await CreateChannelAsync(
+            new CreateChannelOptions(publisherConfirmationsEnabled: true, publisherConfirmationTrackingEnabled: true));
 
         /// <summary>
         /// Returns a channel for consuming messages from RabbitMQ.
@@ -187,7 +188,7 @@ namespace MGH.Core.Infrastructure.EventBus.RabbitMq.Connections
         /// <returns>A new <see cref="IChannel"/> for declaration operations.</returns>
         public async Task<IChannel> GetDeclarerChannelAsync() => await CreateChannelAsync();
 
-        private async Task<IChannel> CreateChannelAsync()
+        private async Task<IChannel> CreateChannelAsync(CreateChannelOptions? options = null)
         {
             if (_isDisposed)
                 throw new ObjectDisposedException(nameof(RabbitConnection));
@@ -206,7 +207,7 @@ namespace MGH.Core.Infrastructure.EventBus.RabbitMq.Connections
             try
             {
                 // Attempt to create a channel
-                channel = await _connection.CreateChannelAsync().ConfigureAwait(false);
+                channel = await _connection.CreateChannelAsync(options).ConfigureAwait(false);
 
                 if (channel == null)
                     throw new InvalidOperationException("Failed to create a RabbitMQ channel.");

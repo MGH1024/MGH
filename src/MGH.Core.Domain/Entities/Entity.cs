@@ -4,5 +4,9 @@ namespace MGH.Core.Domain.Entities;
 
 public abstract class Entity<T> : IEntity<T>
 {
-    public required T Id { get; set; }
+    protected Entity() { }
+
+    protected Entity(T id) => Id = id ?? throw new ArgumentNullException(nameof(id));
+
+    public T Id { get; protected set; } = default!;
 }
