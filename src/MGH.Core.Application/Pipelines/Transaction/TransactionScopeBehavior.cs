@@ -11,7 +11,10 @@ public class TransactionScopeBehavior<TRequest, TResponse> : IPipelineBehavior<T
         RequestHandlerDelegate<TResponse> next,
         CancellationToken cancellationToken)
     {
-        using TransactionScope transactionScope = new(TransactionScopeAsyncFlowOption.Enabled);
+        using TransactionScope transactionScope = new(
+            TransactionScopeOption.Required,
+            new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },
+            TransactionScopeAsyncFlowOption.Enabled);
         var response = await next(cancellationToken);
         transactionScope.Complete();
         return response;

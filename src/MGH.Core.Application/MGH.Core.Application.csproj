@@ -4,14 +4,14 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <PackageVersion>4.0.42</PackageVersion>
+        <PackageVersion>4.0.43</PackageVersion>
         <Copyright>MGH</Copyright>
         <PackageProjectUrl>https://github.com/MGH1024/MGH/tree/master/Core/MGH.Core.Application</PackageProjectUrl>
         <RepositoryUrl>https://github.com/MGH1024/MGH</RepositoryUrl>
         <PackageTags>microservice, netcore</PackageTags>
-        <AssemblyVersion>4.0.42</AssemblyVersion>
-        <FileVersion>4.0.42</FileVersion>
-        <ProductVersion>4.0.42</ProductVersion>
+        <AssemblyVersion>4.0.43</AssemblyVersion>
+        <FileVersion>4.0.43</FileVersion>
+        <ProductVersion>4.0.43</ProductVersion>
         <Title>MGH.Core.Application</Title>
         <Authors>MGH</Authors>
         <Description>it's a package for manage Core Application layer</Description>

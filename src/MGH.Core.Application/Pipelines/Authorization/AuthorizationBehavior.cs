@@ -21,35 +21,18 @@ public class AuthorizationBehavior<TRequest, TResponse>(IHttpContextAccessor htt
         if (attribute == null)
             return await next(cancellationToken);
 
-        var authHeader = httpContextAccessor.HttpContext!.Request.Headers.Authorization;
-        if (string.IsNullOrEmpty(authHeader))
-            throw new AuthorizationException(
-                "Authorization header is missing. Please provide a valid 'Authorization: Bearer <token>' header.");
-
-        if (CountWordOccurrences(authHeader!, "Bearer") > 1)
-            throw new AuthorizationException(
-                "Authorization header contains multiple 'Bearer' tokens. Please provide exactly one token.");
-
-
         var user = httpContextAccessor.HttpContext?.User;
-        if (user == null)
-            throw new AuthorizationException("No HTTP context or user information found.");
-
-        if (!user.Identity!.IsAuthenticated)
-            throw new AuthorizationException("The user is not authenticated. Please provide a valid JWT token.");
+        if (user?.Identity?.IsAuthenticated != true)
+            throw new AuthorizationException("The user is not authenticated.");
 
         var roles = attribute.Roles;
-        var userRoleClaims = httpContextAccessor.HttpContext?.User.ClaimRoles();
+        var userRoleClaims = user.ClaimRoles();
 
         if (userRoleClaims == null || !userRoleClaims.Any())
             throw new AuthorizationException("No role claims found in the token. User cannot be authorized.");
 
-        var isNotMatchedAUserRoleClaimWithRequestRoles = string.IsNullOrEmpty(
-            userRoleClaims.FirstOrDefault(urc =>
-                urc == GeneralOperationClaims.Admin || roles.Any(role => role == urc))
-        );
-
-        if (!isNotMatchedAUserRoleClaimWithRequestRoles) 
+        if (userRoleClaims.Any(userRole =>
+                userRole == GeneralOperationClaims.Admin || roles.Contains(userRole)))
             return await next(cancellationToken);
         var userRoles = string.Join(", ", userRoleClaims);
         var requiredRoles = string.Join(", ", roles);
@@ -59,13 +42,4 @@ public class AuthorizationBehavior<TRequest, TResponse>(IHttpContextAccessor htt
         );
     }
 
-    static int CountWordOccurrences(string text, string word)
-    {
-        if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(word))
-            return 0;
-
-        var words = text.Split(new[] { ' ', '.', ',', '!', '?', ';', ':', '-', '\n', '\t' },
-            StringSplitOptions.RemoveEmptyEntries);
-        return words.Count(w => w.Equals(word, StringComparison.OrdinalIgnoreCase));
-    }
 }

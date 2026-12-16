@@ -11,10 +11,14 @@ public class RequestValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
         TRequest request, RequestHandlerDelegate<TResponse> next, 
         CancellationToken cancellationToken)
     {
-        ValidationContext<object> context = new(request);
-        var errors = validators
-            .Select(validator => validator.Validate(context))
-            .SelectMany(result => result.Errors)
+        var failures = new List<FluentValidation.Results.ValidationFailure>();
+        foreach (var validator in validators)
+        {
+            var result = await validator.ValidateAsync(new ValidationContext<TRequest>(request), cancellationToken);
+            failures.AddRange(result.Errors);
+        }
+
+        var errors = failures
             .Where(failure => failure != null)
             .GroupBy(
                 keySelector: p => p.PropertyName,
@@ -26,9 +30,8 @@ public class RequestValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
                     })
             .ToList();
 
-        if (errors.Any())
+        if (errors.Count > 0)
             throw new CrossCutting.Exceptions.ExceptionTypes.ValidationException(errors);
-        var response = await next(cancellationToken);
-        return response;
+        return await next(cancellationToken);
     }
 }

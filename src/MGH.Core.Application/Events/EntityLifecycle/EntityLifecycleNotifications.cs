@@ -1,6 +1,6 @@
 using MediatR;
 
-namespace MGH.Core.Application.Events;
+namespace MGH.Core.Application.Events.EntityLifecycle;
 
 public sealed record EntityCreated<TEntity>(TEntity Entity) : INotification where TEntity : class;
 public sealed record EntityUpdated<TEntity>(TEntity Entity) : INotification where TEntity : class;

@@ -3,7 +3,7 @@ using MGH.Core.Infrastructure.Persistence.EF.Events;
 using MGH.Core.Infrastructure.Persistence.EF.Interceptors;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace MGH.Core.Application.Events;
+namespace MGH.Core.Application.Events.EntityLifecycle;
 
 public static class EntityLifecycleRegistration
 {

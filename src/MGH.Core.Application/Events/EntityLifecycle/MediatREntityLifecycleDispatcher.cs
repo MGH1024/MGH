@@ -2,7 +2,7 @@ using MediatR;
 using MGH.Core.Infrastructure.Persistence.EF.Events;
 using Microsoft.Extensions.Logging;
 
-namespace MGH.Core.Application.Events;
+namespace MGH.Core.Application.Events.EntityLifecycle;
 
 public sealed class MediatREntityLifecycleDispatcher(
     IPublisher publisher,

@@ -1,6 +1,6 @@
 ﻿using MediatR;
 
-namespace MGH.Core.Application.Buses;
+namespace MGH.Core.Application.Buses.Commands;
 
 public interface ICommandHandler<in TCommand> : IRequestHandler<TCommand> where TCommand : ICommand
 {

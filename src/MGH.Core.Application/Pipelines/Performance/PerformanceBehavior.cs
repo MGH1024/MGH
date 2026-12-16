@@ -1,13 +1,11 @@
 ﻿using MediatR;
 using System.Diagnostics;
-using System.Globalization;
 using Microsoft.Extensions.Logging;
 
 namespace MGH.Core.Application.Pipelines.Performance;
 
 public class PerformanceBehavior<TRequest, TResponse>(
-    ILogger<PerformanceBehavior<TRequest, TResponse>> logger,
-    Stopwatch stopwatch)
+    ILogger<PerformanceBehavior<TRequest, TResponse>> logger)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>, IIntervalRequest
 {
@@ -15,30 +13,17 @@ public class PerformanceBehavior<TRequest, TResponse>(
         TRequest request, RequestHandlerDelegate<TResponse> next,
         CancellationToken cancellationToken)
     {
-        string requestName = request.GetType().Name;
-
-        TResponse response;
-
+        var stopwatch = Stopwatch.StartNew();
         try
         {
-            stopwatch.Start();
-            response = await next(cancellationToken);
+            return await next(cancellationToken);
         }
         finally
         {
+            stopwatch.Stop();
             if (stopwatch.Elapsed.TotalSeconds > request.Interval)
-            {
-                var message = $"Performance -> " +
-                              $"{requestName} {stopwatch.Elapsed.TotalSeconds
-                                  .ToString(CultureInfo.InvariantCulture)} s";
-
-                Debug.WriteLine(message);
-                logger.LogInformation(message);
-            }
-
-            stopwatch.Restart();
+                logger.LogWarning("Request {RequestType} took {ElapsedSeconds:F3} seconds (limit {LimitSeconds} seconds).",
+                    typeof(TRequest).Name, stopwatch.Elapsed.TotalSeconds, request.Interval);
         }
-
-        return response;
     }
 }
